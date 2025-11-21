@@ -4,6 +4,10 @@ from datetime import datetime
 class UserCreate(BaseModel):
     email:         str
     password_hash: str
+    
+class LoginRequest(BaseModel):
+    email: str
+    password_hash: str
 
 class UserProgress(BaseModel):
     UserID :           str
@@ -12,6 +16,16 @@ class UserProgress(BaseModel):
     CompletedMissions: str     
     Achievements:      str   
     LastActivity:      datetime = Field(default_factory=datetime.utcnow)
+
+class QuestionCreate(BaseModel):
+    Difficulty:    str 
+    Subject:       str  
+    Context:       str   
+    Question:      str    
+    Options:       str
+    CorrectAnswer: int     
+    Explanation:   str    
+    XPValue:       int
 
 class Question(BaseModel):
     ID:            str

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPBearer
 from api.types import UserCreate, UserUpdate
-from shared.types import LoginRequest, DepositRequest, WithdrawRequest
+from shared.types import LoginRequest, QuestionCreate, Question
 from repositories.database import Database
 from services.user import UserService
 from services.auth import AuthService
@@ -79,3 +79,35 @@ async def login(body: LoginRequest) -> dict:
     user_logged_in = await handler.login_user(body)
 
     return user_logged_in
+
+# CRUD Questions
+@router.post("/questions", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def create_question(body: QuestionCreate) -> dict:
+    question_created = await handler.create_question(body)
+
+    return question_created
+
+@router.get("/questions/get", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def get_questions(request: Request) -> dict:
+    question_returned = await handler.get_questions(request)
+
+    return question_returned
+
+@router.put("/questions/update", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def update_question(request: Request, body: Question) -> dict:
+    question_updated = await handler.update_question(request, body)
+    
+    return question_updated
+
+@router.delete("/questions/delete", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def delete_question(request: Request) -> dict:
+    question_deleted = await handler.delete_question(request)
+
+    return question_deleted
+
+async def update_question(request: Request, body: Question) -> dict:
+    question_updated:dict = await handler.user_service.update_question(request, body)
+
+    return question_updated
+
+

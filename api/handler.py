@@ -1,6 +1,7 @@
 from fastapi import HTTPException, Request
 from api.types import create_user_request_validation, UserUpdate, update_user_request_validation, login_request_validation
-from shared.types import UserCreate, LoginRequest, DepositRequest, WithdrawRequest
+from api.types import QuestionCreate, question_create_request_validation, Question, question_request_validation, question_get_request_validation,  question_update_request_validation, question_delete_request_validation
+from shared.types import UserCreate, LoginRequest, Question, QuestionCreate
 from services.user import UserService
 import logging
 logging.basicConfig(level=logging.INFO)
@@ -9,7 +10,6 @@ logger = logging.getLogger(__name__)
 class Handler:
     def __init__(self, user_service: UserService):
         self.user_service = user_service
-
 
     async def create_user(self, body: UserCreate) -> dict:
         # Validate the request body
@@ -61,3 +61,35 @@ class Handler:
             raise HTTPException(status_code=401, detail="Invalid credentials")
 
         return user_logged_in
+    
+    async def create_question(self, body: QuestionCreate) -> dict:
+        await question_create_request_validation(body)
+
+        question_created = await self.user_service.create_question(question_data=body)
+
+        return question_created
+    
+    async def get_questions(self, request: Request) -> dict:
+        params = dict(request.query_params)
+        await question_get_request_validation(params)
+
+        questions = await self.user_service.get_questions(params=params)
+
+        return questions
+    
+    async def update_question(self, body: Question) -> dict:
+        await question_update_request_validation(body)
+
+        question_updated = await self.user_service.update_question(question_data=body)
+
+        return question_updated
+    
+    async def delete_question(self, request: Request) -> dict:
+        params = dict(request.query_params)
+        await question_delete_request_validation(params)
+
+        question_deleted = await self.user_service.delete_question(params=params)
+
+        return question_deleted
+    
+    
