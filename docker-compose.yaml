@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: DockerFile
+    container_name: techcovenant-app
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-here}
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/app
+      - /app/__pycache__
+    restart: unless-stopped
+    depends_on:
+      - db
+    networks:
+      - techcovenant-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: techcovenant-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-techcovenant}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-techcovenant123}
+      - POSTGRES_DB=${POSTGRES_DB:-techcovenant}
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+  
+networks:
+  techcovenant-network:
+    driver: bridge
+
