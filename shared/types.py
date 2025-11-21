@@ -60,3 +60,9 @@ class Achievement(BaseModel):
     Icon:        str
     XPReward:   int 
     UnlockedAt:  datetime = None 
+class User(BaseModel):
+    email: str
+    password_hash: str
+    created_at: datetime = Field(default_factory=lambda: datetime.utcnow())
+    updated_at: datetime = Field(default_factory=lambda: datetime.utcnow())
+    is_active: bool = True
