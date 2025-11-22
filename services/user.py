@@ -101,3 +101,5 @@ class UserService():
         token_to_return = self.auth_service.generate_token(fetched_user.get("email", None))
         
         return {"message": "Login successful", "token": token_to_return}
+    
+    

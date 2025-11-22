@@ -1,16 +1,28 @@
-import asyncpg
 import logging
+from postgres import Postgres
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-async def connect_to_postgres(admin: str, password: str, database: str, host: str, port: int):
-    conn = await asyncpg.connect(f'postgresql://{admin}:{password}@{host}/{database}')
-    return conn
+def connect_to_postgres(admin: str, password: str, database: str, host: str, port: int):
+    try:
+        conn = Postgres(host=host, port=port, user=admin, password=password, database=database)
+        # teste simples para validar a conexão
+        conn.one("SELECT 1")
+        return conn
+    except Exception:
+        logger.exception("Failed to connect to Postgres")
+        raise
 
-async def test_connection_db(admin: str, password: str, database: str, host: str, port: int):
-    connection_status = await connect_to_postgres(admin=admin, password=password, database=database, host=host, port=port)
-    if connection_status:
-        logger.info("Connection to the database was successful")
-    else:
+def test_connection_db(admin: str, password: str, database: str, host: str, port: int):
+    try:
+        conn = connect_to_postgres(admin=admin, password=password, database=database, host=host, port=port)
+        if conn:
+            logger.info("Connection to the database was successful")
+            return True
+    except Exception:
         logger.critical("Connection to the database failed")
-        raise Exception("Database connection failed")
+        return False
+
+
+    
