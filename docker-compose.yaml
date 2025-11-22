@@ -16,7 +16,7 @@ services:
       - /app/__pycache__
     restart: unless-stopped
     depends_on:
-      - db
+      - postgres
     networks:
       - techcovenant-network
 
@@ -24,9 +24,11 @@ services:
     image: postgres:15-alpine
     container_name: techcovenant-postgres
     environment:
-      - POSTGRES_USER=${POSTGRES_USER:-techcovenant}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-techcovenant123}
-      - POSTGRES_DB=${POSTGRES_DB:-techcovenant}
+      - DB_ADMIN=${DB_ADMIN:-techcovenant}
+      - DB_PASSWORD=${DB_PASSWORD:-techcovenant123}
+      - DB_NAME=${DB_NAME:-techcovenant}
+      - DB_HOST=${DB_HOST:-postgres}
+      - DB_PORT=${DB_PORT:-5432}
     ports:
       - "5432:5432"
 
