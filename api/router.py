@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPBearer
 from api.types import UserCreate, UserUpdate
-from shared.types import LoginRequest, QuestionRequest
+from shared.types import LoginRequest, QuestionRequest, AnswerRequest
 from repositories.database import Database
 from services.user import UserService
 from services.auth import AuthService
@@ -106,5 +106,11 @@ async def delete_question(question_id: str, request: Request) -> dict:
     question_deleted = await handler.delete_question(question_id)
 
     return question_deleted
+
+@router.post("/questions/{question_id}/answer", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def submit_answer(question_id: str, request: Request, body: AnswerRequest) -> dict:
+    answer_result = await handler.submit_answer(question_id, body)
+
+    return answer_result
 
 
