@@ -1,7 +1,7 @@
 from fastapi import HTTPException, Request
 from api.types import create_user_request_validation, UserUpdate, update_user_request_validation, login_request_validation
 from api.types import question_request_validation, question_get_request_validation, question_delete_request_validation, question_id_validation
-from shared.types import UserCreate, LoginRequest, QuestionRequest
+from shared.types import UserCreate, LoginRequest, QuestionRequest, AnswerRequest
 from services.user import UserService
 from services.question import QuestionService
 import logging
@@ -93,5 +93,16 @@ class Handler:
         question_deleted = await self.question_service.delete_question(question_id=question_id)
 
         return question_deleted
+    
+    async def submit_answer(self, question_id: str, body: AnswerRequest) -> dict:
+        await question_id_validation(question_id)
+        
+        if not body.answer or not body.answer.strip():
+            logger.error("Answer is required")
+            raise HTTPException(status_code=400, detail="Answer is required")
+
+        result = await self.question_service.submit_answer(question_id=question_id, answer=body.answer)
+
+        return result
     
     

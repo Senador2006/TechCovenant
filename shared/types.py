@@ -27,6 +27,9 @@ class QuestionRequest(BaseModel):
     Explanation:   str    
     XPValue:       int
 
+class AnswerRequest(BaseModel):
+    answer: str  # ID da opção selecionada
+
 class UserAnswer(BaseModel):
     ID:          str
     UserID:      str

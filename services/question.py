@@ -80,3 +80,24 @@ class QuestionService():
             raise HTTPException(status_code=500, detail="Failed to update question")
 
         return {"message": "Question updated successfully", "id": question_id}
+    
+    async def submit_answer(self, question_id: str, answer: str) -> dict:
+        # Buscar a pergunta pelo ID
+        retrieved_question = await self.database.get_question_by_id(question_id)
+
+        if not retrieved_question:
+            logger.error("Question not found")
+            raise HTTPException(status_code=404, detail="Question not found")
+        
+        # Obter a resposta correta
+        correct_answer = retrieved_question["correct_answer"]
+        
+        # Comparar a resposta fornecida com a resposta correta
+        is_correct = answer.strip() == correct_answer.strip()
+        
+        return {
+            "question_id": question_id,
+            "is_correct": is_correct,
+            "correct_answer": correct_answer,
+            "explanation": retrieved_question["explanation"]
+        }
