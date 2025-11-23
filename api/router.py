@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPBearer
 from api.types import UserCreate, UserUpdate
-from shared.types import LoginRequest, QuestionCreate, Question
+from shared.types import LoginRequest, QuestionRequest
 from repositories.database import Database
 from services.user import UserService
 from services.auth import AuthService
+from services.question import QuestionService
 from api.handler import Handler
 from repositories.connection import connect_to_postgres, test_connection_db
 from api.handler import Handler
@@ -15,7 +16,7 @@ router = APIRouter()
 
 @router.on_event("startup")
 async def startup_events():
-    global connection, database_instance, user_service, handler, auth
+    global connection, database_instance, user_service, handler, auth, question_service
 
     connection = await connect_to_postgres(
         admin=os.getenv("DB_ADMIN", ""),
@@ -32,8 +33,9 @@ async def startup_events():
         expiration_time_in_seconds=int(os.getenv("EXPIRATION_TIME", ""))
     )
     user_service = UserService(database_instance, auth_service)
+    question_service = QuestionService(database_instance)
 
-    handler = Handler(user_service)
+    handler = Handler(user_service, question_service)
     
     await test_connection_db(
         os.getenv("DB_ADMIN", ""),
@@ -82,32 +84,27 @@ async def login(body: LoginRequest) -> dict:
 
 # CRUD Questions
 @router.post("/questions", tags=["questions"], dependencies=[Depends(HTTPBearer())])
-async def create_question(body: QuestionCreate) -> dict:
+async def create_question(body: QuestionRequest) -> dict:
     question_created = await handler.create_question(body)
 
     return question_created
 
-@router.get("/questions/get", tags=["questions"], dependencies=[Depends(HTTPBearer())])
-async def get_questions(request: Request) -> dict:
-    question_returned = await handler.get_questions(request)
+@router.get("/questions/{question_id}", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def get_questions(question_id: str, request: Request) -> dict:
+    question_returned = await handler.get_questions(question_id)
 
     return question_returned
 
-@router.put("/questions/update", tags=["questions"], dependencies=[Depends(HTTPBearer())])
-async def update_question(request: Request, body: Question) -> dict:
-    question_updated = await handler.update_question(request, body)
+@router.put("/questions/{question_id}", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def update_question(question_id: str, request: Request, body: QuestionRequest) -> dict:
+    question_updated = await handler.update_question(question_id, body)
     
     return question_updated
 
-@router.delete("/questions/delete", tags=["questions"], dependencies=[Depends(HTTPBearer())])
-async def delete_question(request: Request) -> dict:
-    question_deleted = await handler.delete_question(request)
+@router.delete("/questions/{question_id}", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def delete_question(question_id: str, request: Request) -> dict:
+    question_deleted = await handler.delete_question(question_id)
 
     return question_deleted
-
-async def update_question(request: Request, body: Question) -> dict:
-    question_updated:dict = await handler.user_service.update_question(request, body)
-
-    return question_updated
 
 

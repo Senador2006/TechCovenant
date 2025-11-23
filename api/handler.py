@@ -1,15 +1,17 @@
 from fastapi import HTTPException, Request
 from api.types import create_user_request_validation, UserUpdate, update_user_request_validation, login_request_validation
-from api.types import QuestionCreate, question_create_request_validation, Question, question_request_validation, question_get_request_validation,  question_update_request_validation, question_delete_request_validation
-from shared.types import UserCreate, LoginRequest, Question, QuestionCreate
+from api.types import question_request_validation, question_get_request_validation, question_delete_request_validation, question_id_validation
+from shared.types import UserCreate, LoginRequest, QuestionRequest
 from services.user import UserService
+from services.question import QuestionService
 import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class Handler:
-    def __init__(self, user_service: UserService):
+    def __init__(self, user_service: UserService, question_service: QuestionService):
         self.user_service = user_service
+        self.question_service = question_service
 
     async def create_user(self, body: UserCreate) -> dict:
         # Validate the request body
@@ -62,33 +64,33 @@ class Handler:
 
         return user_logged_in
     
-    async def create_question(self, body: QuestionCreate) -> dict:
-        await question_create_request_validation(body)
+    async def create_question(self, body: QuestionRequest) -> dict:
+        await question_request_validation(body)
 
-        question_created = await self.user_service.create_question(question_data=body)
+        question_created = await self.question_service.create_question(question_data=body)
 
         return question_created
     
-    async def get_questions(self, request: Request) -> dict:
-        params = dict(request.query_params)
-        await question_get_request_validation(params)
+    async def get_questions(self, question_id: str) -> dict:
+        
+        await question_id_validation(question_id)
 
-        questions = await self.user_service.get_questions(params=params)
+        question = await self.question_service.get_question(question_id=question_id)
 
-        return questions
+        return question
     
-    async def update_question(self, body: Question) -> dict:
-        await question_update_request_validation(body)
+    async def update_question(self, question_id: str, body: QuestionRequest) -> dict:
+        await question_id_validation(question_id)
+        await question_request_validation(body)
 
-        question_updated = await self.user_service.update_question(question_data=body)
+        question_updated = await self.question_service.update_question(question_id=question_id, question_data=body)
 
         return question_updated
     
-    async def delete_question(self, request: Request) -> dict:
-        params = dict(request.query_params)
-        await question_delete_request_validation(params)
+    async def delete_question(self, question_id: str) -> dict:
+        await question_id_validation(question_id)
 
-        question_deleted = await self.user_service.delete_question(params=params)
+        question_deleted = await self.question_service.delete_question(question_id=question_id)
 
         return question_deleted
     

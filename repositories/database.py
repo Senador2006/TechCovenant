@@ -1,6 +1,7 @@
 from shared.types import User
 from datetime import datetime
 from pydantic import BaseModel, Field
+import json
 
 class Database:
     def __init__(self, connection):
@@ -20,11 +21,16 @@ class Database:
 
         CREATE TABLE IF NOT EXISTS question(
             id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-            title VARCHAR(255) NOT NULL,
-            content TEXT NOT NULL,
+            difficulty VARCHAR(50) NOT NULL,
+            subject VARCHAR(255) NOT NULL,
+            context TEXT NOT NULL,
+            question TEXT NOT NULL,
+            options JSONB NOT NULL,
+            correct_answer VARCHAR(255) NOT NULL,
+            explanation TEXT NOT NULL,
+            xp_value INT NOT NULL,
             created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-            updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-            user_email VARCHAR(255) REFERENCES users(email) ON DELETE CASCADE
+            updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
         );
 
         CREATE TABLE IF NOT EXISTS missions(
@@ -100,37 +106,59 @@ class Database:
     
     async def create_question(self, question_data):
         query = """
-        INSERT INTO question (title, content, user_email) 
-        VALUES ($1, $2, $3) 
-        RETURNING id, title, content, created_at, updated_at, user_email
+        INSERT INTO question (difficulty, subject, context, question, options, correct_answer, explanation, xp_value) 
+        VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8)
+        RETURNING id, difficulty, subject, context, question, options, correct_answer, explanation, xp_value, created_at, updated_at
         """
+        
+        options_json = json.dumps(question_data.Options) if not isinstance(question_data.Options, str) else question_data.Options
         return await self.connection.fetchrow(
             query,
-            question_data.title,
-            question_data.content,
-            question_data.user_email
+            question_data.Difficulty,
+            question_data.Subject,
+            question_data.Context,
+            question_data.Question,
+            options_json,
+            question_data.CorrectAnswer,
+            question_data.Explanation,
+            question_data.XPValue,
         )
-    
+
     async def get_question_by_id(self, question_id: str):
         query = "SELECT * FROM question WHERE id = $1"
         return await self.connection.fetchrow(query, question_id)
-    
+
     async def update_question(self, question_id: str, question_data):
         query = """
         UPDATE question 
-        SET title = $1, content = $2, updated_at = $3
-        WHERE id = $4
-        RETURNING id, title, content, created_at, updated_at, user_email
+        SET difficulty = $1,
+            subject = $2,
+            context = $3,
+            question = $4,
+            options = $5::jsonb,
+            correct_answer = $6,
+            explanation = $7,
+            xp_value = $8,
+            updated_at = $9
+        WHERE id = $10
+        RETURNING id, difficulty, subject, context, question, options, correct_answer, explanation, xp_value, created_at, updated_at
         """
+        options_json = json.dumps(question_data.Options) if not isinstance(question_data.Options, str) else question_data.Options
         return await self.connection.fetchrow(
             query,
-            question_data.title,
-            question_data.content,
+            question_data.Difficulty,
+            question_data.Subject,
+            question_data.Context,
+            question_data.Question,
+            options_json,
+            question_data.CorrectAnswer,
+            question_data.Explanation,
+            question_data.XPValue,
             datetime.utcnow(),
             question_id
         )
-    
-    async def delete_question(self, question_id: str, question_data):
+
+    async def delete_question(self, question_id: str):
         query = "DELETE FROM question WHERE id = $1 RETURNING id"
         return await self.connection.fetchrow(query, question_id)
     

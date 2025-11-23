@@ -17,27 +17,15 @@ class UserProgress(BaseModel):
     Achievements:      str   
     LastActivity:      datetime = Field(default_factory=datetime.utcnow)
 
-class QuestionCreate(BaseModel):
+class QuestionRequest(BaseModel):
     Difficulty:    str 
     Subject:       str  
     Context:       str   
     Question:      str    
-    Options:       str
-    CorrectAnswer: int     
+    Options:       dict
+    CorrectAnswer: str    
     Explanation:   str    
     XPValue:       int
-
-class Question(BaseModel):
-    ID:            str
-    Difficulty:    str 
-    Subject:       str  
-    Context:       str   
-    Question:      str    
-    Options:       str
-    CorrectAnswer: int     
-    Explanation:   str    
-    XPValue:       int       
-    CreatedAt:     datetime = Field(default_factory=datetime.utcnow)
 
 class UserAnswer(BaseModel):
     ID:          str
@@ -74,6 +62,7 @@ class Achievement(BaseModel):
     Icon:        str
     XPReward:   int 
     UnlockedAt:  datetime = None 
+    
 class User(BaseModel):
     email: str
     password_hash: str
