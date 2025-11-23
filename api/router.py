@@ -8,8 +8,14 @@ from services.auth import AuthService
 from services.question import QuestionService
 from api.handler import Handler
 from repositories.connection import connect_to_postgres, test_connection_db
-from api.handler import Handler
+from dotenv import load_dotenv
 import os
+import logging
+
+# Carregar variáveis de ambiente do arquivo .env
+load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -18,32 +24,41 @@ router = APIRouter()
 async def startup_events():
     global connection, database_instance, user_service, handler, auth, question_service
 
-    connection = await connect_to_postgres(
-        admin=os.getenv("DB_ADMIN", ""),
-        password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", ""),
-        host=os.getenv("DB_HOST", ""),
-        port=int(os.getenv("DB_PORT", "")),
+    try:
+        # Carregar variáveis de ambiente
+        db_admin = os.getenv("DB_ADMIN", "")
+        db_password = os.getenv("DB_PASSWORD", "")
+        db_name = os.getenv("DB_NAME", "")
+        db_host = os.getenv("DB_HOST", "")
+        db_port = os.getenv("DB_PORT", "5432")
+        
+        # Log para debug (sem mostrar a senha completa)
+        logger.info(f"Connecting to database: {db_name} at {db_host}:{db_port} as user {db_admin}")
+        
+        connection = await connect_to_postgres(
+            admin=db_admin,
+            password=db_password,
+            database=db_name,
+            host=db_host,
+            port=int(db_port) if db_port else 5432,
         )
 
-    database_instance = Database(connection)
-    await database_instance.initialize_database()
-    auth_service = AuthService(
-        secret_key=os.getenv("SECRET_KEY", ""),
-        expiration_time_in_seconds=int(os.getenv("EXPIRATION_TIME", ""))
-    )
-    user_service = UserService(database_instance, auth_service)
-    question_service = QuestionService(database_instance)
+        database_instance = Database(connection)
+        await database_instance.initialize_database()
+        auth_service = AuthService(
+            secret_key=os.getenv("SECRET_KEY", ""),
+            expiration_time_in_seconds=int(os.getenv("EXPIRATION_TIME", ""))
+        )
+        user_service = UserService(database_instance, auth_service)
+        question_service = QuestionService(database_instance)
 
-    handler = Handler(user_service, question_service)
-    
-    await test_connection_db(
-        os.getenv("DB_ADMIN", ""),
-        os.getenv("DB_PASSWORD", ""),
-        os.getenv("DB_NAME", ""),
-        os.getenv("DB_HOST", ""),
-        int(os.getenv("DB_PORT", ""))
-    )
+        handler = Handler(user_service, question_service)
+        
+        # Teste de conexão já foi feito na função connect_to_postgres
+        logger.info("Application startup completed successfully")
+    except Exception as e:
+        logger.error(f"Application startup failed: {e}")
+        raise
 
 @router.on_event("shutdown")
 async def shutdown_event():
