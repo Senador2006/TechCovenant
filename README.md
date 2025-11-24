@@ -211,3 +211,7 @@ O projeto inclui um dataset completo de perguntas em `questions-dataset.json` co
 - Contexto e explicações para cada questão
 - Sistema de pontuação variável por dificuldade
 
+# Secret Key para o uso do docs da API e url da API no render:
+SECRET_KEY=4f2G8hWqzpQYb9Vc6nL3Jx0M5tZsR1NdUgK7XyEaVk=
+URL: https://techcovenant.onrender.com
+
