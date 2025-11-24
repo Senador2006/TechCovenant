@@ -162,6 +162,33 @@ class Database:
         query = "DELETE FROM question WHERE id = $1 RETURNING id"
         return await self.connection.fetchrow(query, question_id)
     
+    async def search_questions(self, subject: str = None, difficulty: str = None):
+        """
+        Busca perguntas por matéria e/ou dificuldade.
+        Se ambos os parâmetros forem None, retorna todas as perguntas.
+        """
+        conditions = []
+        params = []
+        param_index = 1
+        
+        if subject:
+            conditions.append(f"subject = ${param_index}")
+            params.append(subject)
+            param_index += 1
+        
+        if difficulty:
+            conditions.append(f"difficulty = ${param_index}")
+            params.append(difficulty)
+            param_index += 1
+        
+        if conditions:
+            where_clause = "WHERE " + " AND ".join(conditions)
+        else:
+            where_clause = ""
+        
+        query = f"SELECT * FROM question {where_clause} ORDER BY created_at DESC"
+        return await self.connection.fetch(query, *params)
+    
     async def get_missions_by_type(self, mission_type: str):
         query = "SELECT * FROM missions WHERE type = $1"
         return await self.connection.fetch(query, mission_type)

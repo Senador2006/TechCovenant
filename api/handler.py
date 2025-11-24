@@ -105,4 +105,26 @@ class Handler:
 
         return result
     
+    async def search_questions(self, subject: str = None, difficulty: str = None) -> dict:
+        """
+        Busca perguntas por matéria e/ou dificuldade.
+        Valida os parâmetros se fornecidos.
+        """
+        # Validar dificuldade se fornecida
+        if difficulty and difficulty not in ["Easy", "Medium", "Hard"]:
+            logger.error(f"Invalid difficulty: {difficulty}")
+            raise HTTPException(status_code=400, detail="Difficulty must be one of: Easy, Medium, Hard")
+        
+        # Validar subject se fornecido
+        if subject and not subject.strip():
+            logger.error("Subject cannot be empty")
+            raise HTTPException(status_code=400, detail="Subject cannot be empty")
+        
+        result = await self.question_service.search_questions(
+            subject=subject.strip() if subject else None,
+            difficulty=difficulty
+        )
+
+        return result
+    
     
