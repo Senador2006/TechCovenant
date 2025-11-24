@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Query
 from fastapi.security import HTTPBearer
 from api.types import UserCreate, UserUpdate
 from shared.types import LoginRequest, QuestionRequest, AnswerRequest
@@ -9,6 +9,7 @@ from services.question import QuestionService
 from api.handler import Handler
 from repositories.connection import connect_to_postgres, test_connection_db
 from dotenv import load_dotenv
+from typing import Optional
 import os
 import logging
 
@@ -103,6 +104,21 @@ async def create_question(body: QuestionRequest) -> dict:
     question_created = await handler.create_question(body)
 
     return question_created
+
+@router.get("/questions", tags=["questions"], dependencies=[Depends(HTTPBearer())])
+async def search_questions(
+    request: Request,
+    subject: Optional[str] = Query(None, description="Filtrar por matéria"),
+    difficulty: Optional[str] = Query(None, description="Filtrar por dificuldade (Easy, Medium, Hard)")
+) -> dict:
+    """
+    Busca perguntas por matéria e/ou dificuldade.
+    Pode ser usado sem parâmetros para retornar todas as perguntas,
+    ou com um ou ambos os parâmetros para filtrar.
+    """
+    questions_result = await handler.search_questions(subject=subject, difficulty=difficulty)
+    
+    return questions_result
 
 @router.get("/questions/{question_id}", tags=["questions"], dependencies=[Depends(HTTPBearer())])
 async def get_questions(question_id: str, request: Request) -> dict:

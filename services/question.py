@@ -101,3 +101,31 @@ class QuestionService():
             "correct_answer": correct_answer,
             "explanation": retrieved_question["explanation"]
         }
+    
+    async def search_questions(self, subject: str = None, difficulty: str = None) -> dict:
+        """
+        Busca perguntas por matéria e/ou dificuldade.
+        Retorna uma lista de perguntas que correspondem aos critérios.
+        """
+        questions = await self.database.search_questions(subject=subject, difficulty=difficulty)
+        
+        questions_list = []
+        for question in questions:
+            questions_list.append({
+                "id": str(question["id"]),
+                "difficulty": question["difficulty"],
+                "subject": question["subject"],
+                "context": question["context"],
+                "question": question["question"],
+                "options": question["options"],
+                "correct_answer": question["correct_answer"],
+                "explanation": question["explanation"],
+                "xp_value": question["xp_value"],
+                "created_at": question["created_at"],
+                "updated_at": question["updated_at"]
+            })
+        
+        return {
+            "questions": questions_list,
+            "count": len(questions_list)
+        }
